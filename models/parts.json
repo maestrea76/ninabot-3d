@@ -1,0 +1,537 @@
+{
+  "format": "ninabot-3d-parts",
+  "version": "1.0",
+  "model": "NinaBot hardware v1.1.1",
+  "units": "millimetres",
+  "coordinateSystem": {
+    "up": "+Y",
+    "front": "+Z",
+    "right": "+X",
+    "note": "glTF Y-up convention, converted from the Z-up CAD frame by (x, y, z) -> (x, z, -y). The sphere centre is the origin. Models are already placed in assembled position."
+  },
+  "explodeNote": "To disassemble, move each part along explode.direction by explode.distance (mm) times the animation progress (0..1). Directions point away from the sphere centre.",
+  "assemblyOrderNote": "assemblyOrder is the order in which parts are put together (1 = first). Disassemble in reverse order.",
+  "parts": [
+    {
+      "id": "base",
+      "file": "models/base.glb",
+      "name": {
+        "es": "Peana difusora",
+        "en": "Diffuser base"
+      },
+      "description": {
+        "es": "Peana inferior roscada (M66) con difusor exponencial de 360° que reparte el sonido del woofer; lleva la ranura de la tórica NBR de 65×3.",
+        "en": "Threaded (M66) lower stand with a 360° exponential diffuser that spreads the woofer sound; holds the groove for the 65×3 NBR O-ring."
+      },
+      "material": {
+        "color": "#2B2F36",
+        "metalness": 0.0,
+        "roughness": 0.75,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        "distance": 45
+      },
+      "assemblyOrder": 8,
+      "centroid": [
+        0.106,
+        -85.232,
+        -0.061
+      ],
+      "triangles": 7026
+    },
+    {
+      "id": "chamber",
+      "file": "models/chamber.glb",
+      "name": {
+        "es": "Cámara acústica",
+        "en": "Acoustic chamber"
+      },
+      "description": {
+        "es": "Hemisferio inferior estanco de pared rígida con 8 nervios interiores; aloja el woofer ND65-4, el radiador pasivo DMA58-PR y el tweeter ND16FA-6 tras sus rejillas de panal.",
+        "en": "Sealed, rigid-walled lower hemisphere with 8 internal ribs; houses the ND65-4 woofer, the DMA58-PR passive radiator and the ND16FA-6 tweeter behind honeycomb grilles."
+      },
+      "material": {
+        "color": "#2B2F36",
+        "metalness": 0.0,
+        "roughness": 0.75,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        "distance": 20
+      },
+      "assemblyOrder": 1,
+      "centroid": [
+        -0.112,
+        -39.68,
+        -0.724
+      ],
+      "triangles": 20164
+    },
+    {
+      "id": "driver_nut",
+      "file": "models/driver_nut.glb",
+      "name": {
+        "es": "Tuerca del woofer",
+        "en": "Woofer retaining ring"
+      },
+      "description": {
+        "es": "Anillo roscado que fija el woofer ND65-4 en el fondo de la cámara.",
+        "en": "Threaded ring that clamps the ND65-4 woofer to the bottom of the chamber."
+      },
+      "material": {
+        "color": "#3A3F47",
+        "metalness": 0.0,
+        "roughness": 0.7,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        "distance": 35
+      },
+      "assemblyOrder": 2,
+      "centroid": [
+        0.644,
+        -64.545,
+        -0.263
+      ],
+      "triangles": 2506
+    },
+    {
+      "id": "pr_nut",
+      "file": "models/pr_nut.glb",
+      "name": {
+        "es": "Tuerca del radiador pasivo",
+        "en": "Passive radiator retaining ring"
+      },
+      "description": {
+        "es": "Anillo roscado que fija el radiador pasivo DMA58-PR en la parte trasera de la cámara.",
+        "en": "Threaded ring that clamps the DMA58-PR passive radiator at the rear of the chamber."
+      },
+      "material": {
+        "color": "#3A3F47",
+        "metalness": 0.0,
+        "roughness": 0.7,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          -0.553,
+          -0.833
+        ],
+        "distance": 40
+      },
+      "assemblyOrder": 3,
+      "centroid": [
+        0.019,
+        -40.975,
+        -59.769
+      ],
+      "triangles": 2122
+    },
+    {
+      "id": "tw_nut",
+      "file": "models/tw_nut.glb",
+      "name": {
+        "es": "Tuerca del tweeter",
+        "en": "Tweeter retaining ring"
+      },
+      "description": {
+        "es": "Anillo roscado que fija el tweeter ND16FA-6 en la parte frontal de la cámara.",
+        "en": "Threaded ring that clamps the ND16FA-6 tweeter at the front of the chamber."
+      },
+      "material": {
+        "color": "#3A3F47",
+        "metalness": 0.0,
+        "roughness": 0.7,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          -0.515,
+          0.857
+        ],
+        "distance": 40
+      },
+      "assemblyOrder": 4,
+      "centroid": [
+        0.148,
+        -39.435,
+        66.885
+      ],
+      "triangles": 1950
+    },
+    {
+      "id": "gasket_lower",
+      "file": "models/gasket_lower.glb",
+      "name": {
+        "es": "Junta inferior del ecuador",
+        "en": "Lower equator gasket"
+      },
+      "description": {
+        "es": "Tórica/junta de goma NBR entre la cámara y el tabique, en el plano de unión del ecuador.",
+        "en": "NBR rubber gasket between the chamber and the bulkhead, at the equator joint."
+      },
+      "material": {
+        "color": "#141414",
+        "metalness": 0.0,
+        "roughness": 0.95,
+        "look": "dark rubber (NBR O-ring)"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        "distance": 30
+      },
+      "assemblyOrder": 5,
+      "centroid": [
+        0.0,
+        -16.9,
+        0.0
+      ],
+      "triangles": 768
+    },
+    {
+      "id": "bulkhead",
+      "file": "models/bulkhead.glb",
+      "name": {
+        "es": "Tabique y bandeja de electrónica",
+        "en": "Bulkhead and electronics tray"
+      },
+      "description": {
+        "es": "Tabique acústico desmontable que separa la cámara; encima lleva las cunas de las WAGO 221-413, los diodos 1N5822 y el filtro del tweeter. Su lengüeta trasera obliga a montarlo en una sola orientación.",
+        "en": "Removable acoustic bulkhead closing the chamber; on top it carries the cradles for the WAGO 221-413 connectors, the 1N5822 diodes and the tweeter filter. Its rear tab forces a single mounting orientation."
+      },
+      "material": {
+        "color": "#343941",
+        "metalness": 0.0,
+        "roughness": 0.75,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        "distance": 45
+      },
+      "assemblyOrder": 6,
+      "centroid": [
+        0.038,
+        -13.573,
+        -0.894
+      ],
+      "triangles": 1332
+    },
+    {
+      "id": "gasket_upper",
+      "file": "models/gasket_upper.glb",
+      "name": {
+        "es": "Junta superior del ecuador",
+        "en": "Upper equator gasket"
+      },
+      "description": {
+        "es": "Tórica/junta de goma NBR entre el tabique y la cúpula.",
+        "en": "NBR rubber gasket between the bulkhead and the dome."
+      },
+      "material": {
+        "color": "#141414",
+        "metalness": 0.0,
+        "roughness": 0.95,
+        "look": "dark rubber (NBR O-ring)"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        "distance": 60
+      },
+      "assemblyOrder": 7,
+      "centroid": [
+        0.0,
+        -11.7,
+        0.0
+      ],
+      "triangles": 768
+    },
+    {
+      "id": "dome",
+      "file": "models/dome.glb",
+      "name": {
+        "es": "Cúpula con panal",
+        "en": "Honeycomb dome"
+      },
+      "description": {
+        "es": "Hemisferio superior con panal hexagonal denso para ventilar; lleva el hueco de la pantalla redonda de 2,1\", el alojamiento de la placa de micrófonos y el puerto USB-C trasero. Se enrosca en la cámara con la rosca M160.",
+        "en": "Upper hemisphere with a dense hexagonal honeycomb for ventilation; holds the opening for the 2.1\" round display, the microphone board seat and the rear USB-C port. It screws onto the chamber with the M160 thread."
+      },
+      "material": {
+        "color": "#30353C",
+        "metalness": 0.0,
+        "roughness": 0.75,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        "distance": 80
+      },
+      "assemblyOrder": 11,
+      "centroid": [
+        0.289,
+        35.958,
+        -6.142
+      ],
+      "triangles": 104632
+    },
+    {
+      "id": "screen_nut",
+      "file": "models/screen_nut.glb",
+      "name": {
+        "es": "Tuerca de la pantalla",
+        "en": "Display retaining ring"
+      },
+      "description": {
+        "es": "Anillo roscado que fija por dentro la pantalla táctil redonda Waveshare 2,1\" (480×480).",
+        "en": "Threaded ring that clamps the Waveshare 2.1\" round touch display (480×480) from inside."
+      },
+      "material": {
+        "color": "#3A3F47",
+        "metalness": 0.0,
+        "roughness": 0.7,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          0.321,
+          0.947
+        ],
+        "distance": 45
+      },
+      "assemblyOrder": 9,
+      "centroid": [
+        0.896,
+        22.306,
+        63.949
+      ],
+      "triangles": 1980
+    },
+    {
+      "id": "xvf_nut",
+      "file": "models/xvf_nut.glb",
+      "name": {
+        "es": "Tuerca de la placa de micrófonos",
+        "en": "Microphone board retaining ring"
+      },
+      "description": {
+        "es": "Anillo roscado que fija la placa de 4 micrófonos reSpeaker XVF3800 en la parte superior de la cúpula.",
+        "en": "Threaded ring that clamps the reSpeaker XVF3800 4-microphone board at the top of the dome."
+      },
+      "material": {
+        "color": "#3A3F47",
+        "metalness": 0.0,
+        "roughness": 0.7,
+        "look": "matte PLA+"
+      },
+      "explode": {
+        "direction": [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        "distance": 40
+      },
+      "assemblyOrder": 10,
+      "centroid": [
+        1.227,
+        63.113,
+        -0.858
+      ],
+      "triangles": 2010
+    }
+  ],
+  "anchors": {
+    "screen": {
+      "id": "screen",
+      "part": "dome",
+      "retainer": "screen_nut",
+      "display": "Waveshare ESP32-S3-Touch-LCD-2.1, round, 480x480",
+      "center": [
+        0.0,
+        25.494,
+        75.318
+      ],
+      "normal": [
+        0.0,
+        0.321,
+        0.947
+      ],
+      "up": [
+        0.0,
+        0.897,
+        -0.304
+      ],
+      "activeAreaRadius": 26.65,
+      "activeAreaDiameter": 53.3,
+      "glassRadius": 37.7,
+      "seatRadius": 35.7,
+      "elevationDeg": 18.7,
+      "textures": "assets/screens/ (480x480 PNG captures of the UI; map the full image onto the disc)",
+      "note": "center is on the outer glass plane, flush with the sphere surface. Place the textured disc about 0.1-0.2 mm outward along normal to avoid z-fighting. normal points out of the screen; up is the screen up direction."
+    },
+    "voiceBoard": {
+      "id": "voiceBoard",
+      "part": "dome",
+      "retainer": "xvf_nut",
+      "board": "reSpeaker XVF3800 with XIAO ESP32S3, 4 MEMS microphones",
+      "center": [
+        0.0,
+        66.8,
+        -0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "radius": 50.0,
+      "microphones": [
+        [
+          33.001,
+          74.605,
+          -33.001
+        ],
+        [
+          -33.001,
+          74.605,
+          -33.001
+        ],
+        [
+          -33.001,
+          74.605,
+          33.001
+        ],
+        [
+          33.001,
+          74.605,
+          33.001
+        ]
+      ]
+    },
+    "speakers": {
+      "woofer": {
+        "driver": "Dayton Audio ND65-4",
+        "part": "chamber",
+        "retainer": "driver_nut",
+        "center": [
+          0.0,
+          -70.0,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ],
+        "radius": 32.3,
+        "note": "fires downward into the diffuser base"
+      },
+      "passiveRadiator": {
+        "driver": "Dayton Audio DMA58-PR",
+        "part": "chamber",
+        "retainer": "pr_nut",
+        "center": [
+          0.0,
+          -42.775,
+          -64.381
+        ],
+        "normal": [
+          0.0,
+          -0.553,
+          -0.833
+        ],
+        "radius": 27.95,
+        "elevationDeg": -33.6,
+        "note": "rear"
+      },
+      "tweeter": {
+        "driver": "Dayton Audio ND16FA-6",
+        "part": "chamber",
+        "retainer": "tw_nut",
+        "center": [
+          0.0,
+          -42.1,
+          70.067
+        ],
+        "normal": [
+          0.0,
+          -0.515,
+          0.857
+        ],
+        "radius": 16.5,
+        "elevationDeg": -31.0,
+        "note": "front"
+      }
+    },
+    "electronics": {
+      "connectors": {
+        "part": "bulkhead",
+        "description": "2x WAGO 221-413 and 1N5822 diodes cradle",
+        "center": [
+          24.0,
+          -8.5,
+          -18.0
+        ]
+      },
+      "tweeterFilter": {
+        "part": "bulkhead",
+        "description": "tweeter high-pass filter cradle (3.3 uF MKP + 6.8 ohm)",
+        "center": [
+          0.0,
+          -9.0,
+          24.0
+        ]
+      },
+      "usbCPower": {
+        "part": "dome",
+        "description": "USB-C PD trigger 5 V input, rear of the dome",
+        "center": [
+          0.0,
+          7.5,
+          -87.68
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    }
+  }
+}
