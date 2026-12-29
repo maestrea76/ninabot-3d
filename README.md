@@ -2,17 +2,62 @@
 
 [Español](README.es.md)
 
-Web-ready 3D models of the NinaBot smart speaker (hardware v1.1.1), prepared for an interactive three.js viewer where the speaker can be rotated, inspected and taken apart and put back together piece by piece.
+Official public website and interactive 3D viewer for NinaBot, an open, round smart speaker and desk companion (hardware v1.1.1).
 
-This repository only holds the assets for that viewer. The viewer itself is not included yet, and GitHub Pages is not enabled.
+**Site:** [https://maestrea76.github.io/ninabot-3d/](https://maestrea76.github.io/ninabot-3d/)
+
+![NinaBot front three-quarter view with the round display lit](assets/renders/hero-front-34.webp)
+
+## What the site includes
+
+- A dark product page with scroll-driven sections: introduction, a live 3D face, features, display gallery, and hardware notes.
+- An interactive three.js viewer: the round LCD runs the device interface on the assembled speaker. Swipe, tap, and hold on the glass. Free orbit can explode and assemble the eleven printed parts.
+- English and Spanish, with a visible language toggle. The on-device settings screen can switch the interface among Spanish, English, Portuguese, and French.
+
+## Renders
+
+Studio renders of the assembled hardware, with the circular display showing real interface captures:
+
+| View | Image |
+| --- | --- |
+| Front three-quarter | ![Front three-quarter](assets/renders/hero-front-34.webp) |
+| Side | ![Side](assets/renders/side.webp) |
+| Exploded | ![Exploded assembly](assets/renders/exploded.webp) |
+| Top | ![Top](assets/renders/top.webp) |
+
+Regenerate them after a production-quality viewer change:
+
+```bash
+npm install
+RENDER_PORT=5173 npm run renders
+```
+
+The script is `scripts/generate-renders.mjs`. It opens `render.html` in headless Chrome, waits for the three.js scene (`preserveDrawingBuffer`), and writes PNG and WebP files under `assets/renders/`.
 
 ## Contents
 
-- `models/*.glb`: one file per part, in assembled position, glTF binary with Meshopt compression (`EXT_meshopt_compression` + `KHR_mesh_quantization`). Full geometric detail is kept; nothing was decimated. In three.js, load them with `GLTFLoader` and `MeshoptDecoder`.
-- `models/parts.json`: part names and descriptions in Spanish and English, suggested colour and material, explode direction and distance for the disassembly animation, assembly order, and the position of the round display (`anchors.screen`), the microphone board, the speakers and the electronics.
-- `assets/screens/`: 480×480 captures of the round display interface, to be shown on the screen of the 3D model.
+- `models/*.glb`: one file per part, in assembled position, glTF binary with Meshopt compression (`EXT_meshopt_compression` + `KHR_mesh_quantization`). Full geometric detail is kept. The viewer loads them with `GLTFLoader` and `MeshoptDecoder`.
+- `models/parts.json`: part names and descriptions in Spanish and English, suggested colour and material, explode direction and distance, assembly order, and the position of the round display, microphone board, speakers, and electronics.
+- `assets/screens/`: 480×480 captures of the round display interface.
+- `assets/renders/`: still renders of the 3D model with the display lit.
 
 Coordinates follow the glTF convention: Y up, front facing +Z, units in millimetres.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the URL printed by Vite (the app is served under `/ninabot-3d/`).
+
+```bash
+npm run build
+npm run preview
+```
+
+GitHub Pages is deployed from `main` by `.github/workflows/pages.yml` using GitHub Actions.
 
 ## License
 

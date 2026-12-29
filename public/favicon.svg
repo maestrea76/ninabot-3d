@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NinaBot">
+  <circle cx="32" cy="32" r="30" fill="#101218"/>
+  <circle cx="32" cy="32" r="22" fill="#07080b" stroke="#f0a03a" stroke-width="2.4"/>
+  <ellipse cx="24.5" cy="30" rx="6.2" ry="8.2" fill="#f4f1ea"/>
+  <ellipse cx="39.5" cy="30" rx="6.2" ry="8.2" fill="#f4f1ea"/>
+</svg>
