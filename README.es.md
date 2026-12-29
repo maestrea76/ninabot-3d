@@ -34,6 +34,54 @@ RENDER_PORT=5173 npm run renders
 
 El script es `scripts/generate-renders.mjs`. Abre `render.html` en Chrome sin interfaz, espera a la escena de three.js (`preserveDrawingBuffer`) y escribe PNG, WebP y AVIF en `assets/renders/`. La página usa los archivos AVIF y WebP. Las copias PNG se quedan en el repositorio para el README y la imagen para compartir de 1200×630.
 
+## Componentes
+
+Lista de materiales del hardware v1.1.2. Las cantidades son por altavoz.
+
+### Electrónica
+
+| Componente | Pieza | Cant. | Función |
+| --- | --- | ---: | --- |
+| Array de micrófonos + MCU | reSpeaker XVF3800 con XIAO ESP32S3 | 1 | 4 micrófonos, cancelación de eco (AEC), palabra de activación, 12 LED, amplificador LM48511 integrado (5 W, 4 Ω) |
+| Pantalla redonda | Waveshare ESP32-S3-Touch-LCD-2.1 (2,1", 480×480 IPS, táctil) | 1 | Cara, menús y controles |
+| Entrada USB-C | Módulo USB-C PD trigger, 5 V | 1 | Única entrada de alimentación, en la trasera de la cúpula |
+| Fuente | Cargador USB-C 5 V / 3 A | 1 | Alimentación externa |
+| Diodos Schottky | 1N5822 (3 A / 40 V) | 2 | Uno por rama de cada placa, anti-retorno |
+| Bornas de palanca | WAGO 221-413 (3 vías) | 2 | Reparto de 5 V y masa |
+| Cable de altavoz | JST PH 2,0 mm, 2 pines | 1 | Del amplificador al woofer y al tweeter |
+
+### Acústica
+
+| Componente | Pieza | Cant. | Función |
+| --- | --- | ---: | --- |
+| Woofer 2,5" | Dayton Audio ND65-4 (4 Ω, 15 W) | 1 | Medios y graves |
+| Radiador pasivo 2" | Dayton Audio DMA58-PR | 1 | Extensión de graves |
+| Tweeter 16 mm | Dayton Audio ND16FA-6 (6 Ω, cúpula de seda) | 1 | Agudos |
+| Filtro del tweeter | Condensador MKP 3,3 µF 100 V + resistencia 6,8 Ω 5 W | 1 + 1 | Paso alto de primer orden |
+| Guata acústica | Guata amortiguante | ~20 g | Dentro de la cámara acústica |
+
+### Juntas y antivibración
+
+| Componente | Pieza | Cant. | Función |
+| --- | --- | ---: | --- |
+| Tórica de la rosca del ecuador | NBR 70, 165 × 3 mm | 1 | Sella la unión M160 entre cúpula y cámara |
+| Tórica de la rosca de la peana | NBR 70, 65 × 3 mm | 1 | Precarga la unión M66 entre cámara y peana |
+| Cinta de neopreno | 25 × 2 mm adhesiva, cortada en tiras | 1 rollo (5 m) | Bridas, tabique y cristal de la pantalla |
+| Lámina de butilo | 3 mm | 2 × (20 × 11 cm) | Amortiguación de las paredes de la cámara |
+| Patas de silicona | Ø10 mm | 4 | Desacoplo de la mesa |
+
+### Piezas impresas (PLA+, sin TPU)
+
+| Pieza | Notas |
+| --- | --- |
+| Cúpula con panal | Rejilla hexagonal continua; aloja pantalla, micrófonos y USB-C |
+| Cámara acústica | Impresa al 100 % de relleno |
+| Tabique y bandeja de electrónica | Separa la cámara de la electrónica |
+| Peana difusora | Soporte y salida de graves |
+| Tuercas de retención | Woofer, radiador pasivo, tweeter, pantalla y placa de micrófonos (5 tuercas) |
+
+Conjunto impreso: unos 460 g de PLA+ y unas 48,8 h de impresión (estimaciones).
+
 ## Contenido
 
 - `models/*.glb`: un fichero por pieza, en su posición de montaje, en glTF binario con compresión Meshopt (`EXT_meshopt_compression` + `KHR_mesh_quantization`). Se conserva todo el detalle geométrico. El visor los carga con `GLTFLoader` y `MeshoptDecoder`.
