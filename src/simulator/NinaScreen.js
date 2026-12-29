@@ -95,6 +95,7 @@ export class NinaScreen {
   start() {
     if (this.running) return
     this.running = true
+    document.fonts?.load?.('600 48px Inter')?.then(() => this.#paint())
     this.last = performance.now()
     const loop = (now) => {
       if (!this.running) return
@@ -336,7 +337,7 @@ export class NinaScreen {
   #nudgeVolume(delta) {
     if (this.muted && delta > 0) this.muted = false
     this.volume = clamp(this.volume + delta, GESTURES.volumeMin, GESTURES.volumeMax)
-    this.volumeUntil = performance.now() + 4000
+    this.volumeUntil = performance.now() + 8000
   }
 
   #stepMenu(dir) {
@@ -481,7 +482,7 @@ export class NinaScreen {
     const ctx = this.ctx
     const accent = MODES[this.modeIndex].accent
     ctx.strokeStyle = accent
-    ctx.lineWidth = 8
+    ctx.lineWidth = 10
     ctx.beginPath()
     ctx.arc(CX, CY, 214, 0, Math.PI * 2)
     ctx.stroke()
@@ -525,7 +526,7 @@ export class NinaScreen {
     this.#eye(CX + 58 + ox, CY - 18 + oy, eyeW, eyeH * this.blink, colorTop, colorBot, glow)
 
     const pill = modeLabel(this.lang, MODES[this.modeIndex].id)
-    this.#pill(CX, 368, pill, DISPLAY.surfaceRaised, DISPLAY.text)
+    this.#pill(CX, 372, pill, DISPLAY.surfaceRaised, DISPLAY.text)
 
     if (state !== 'idle') {
       const label =
@@ -555,26 +556,26 @@ export class NinaScreen {
   #drawCarousel() {
     const ctx = this.ctx
     ctx.fillStyle = '#FFFFFF'
-    ctx.font = '600 40px Inter, sans-serif'
+    ctx.font = '600 44px Inter, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText('NinaBot', CX + this.carouselX * 0.15, CY)
 
-    const radius = 148
+    const radius = 150
     MENU.forEach((item, i) => {
       const angle = -Math.PI / 2 + ((i - this.menuIndex) * Math.PI) / 3 + this.carouselX / 220
       const x = CX + Math.cos(angle) * radius
       const y = CY + Math.sin(angle) * radius
       const active = i === this.menuIndex
-      const w = active ? 132 : 116
-      const h = 74
-      ctx.fillStyle = active ? '#4A4A4E' : '#3A3A3C'
+      const w = active ? 138 : 120
+      const h = 78
+      ctx.fillStyle = active ? DISPLAY.surfaceRaised : DISPLAY.surface
       roundRect(ctx, x - w / 2, y - h / 2, w, h, 28)
       ctx.fill()
       ctx.fillStyle = '#FFFFFF'
       ctx.font = '600 22px Inter, sans-serif'
-      ctx.fillText(t(this.lang, item.id === 'weather' ? 'weather' : item.id), x, y + 12)
-      this.#icon(item.icon, x, y - 12, active ? DISPLAY.ring : '#F2F2F7')
+      ctx.fillText(t(this.lang, item.id === 'weather' ? 'weather' : item.id), x, y + 14)
+      this.#icon(item.icon, x, y - 14, active ? DISPLAY.ring : '#F2F2F7')
       this.hits.push({
         x: x - w / 2,
         y: y - h / 2,
@@ -589,36 +590,28 @@ export class NinaScreen {
     const ctx = this.ctx
     const accent = MODES[this.modeIndex].accent
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '600 28px Inter, sans-serif'
+    ctx.font = '600 32px Inter, sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(modeLabel(this.lang, MODES[this.modeIndex].id), CX, 78)
-    this.#button(CX, 118, 200, 48, t(this.lang, 'change_mode'), () => {
+    ctx.textBaseline = 'middle'
+    ctx.fillText(modeLabel(this.lang, MODES[this.modeIndex].id), CX, 72)
+    this.#button(CX, 118, 220, 52, t(this.lang, 'change_mode'), () => {
       this.modeIndex = (this.modeIndex + 1) % MODES.length
     })
-    this.#slider(78, 176, t(this.lang, 'volume'), this.muted ? 0 : this.volume, accent, (v) => {
-      this.volume = clamp(v, GESTURES.volumeMin, GESTURES.volumeMax)
-      this.muted = false
-      this.volumeUntil = performance.now() + 900
-    })
-    this.#slider(78, 236, t(this.lang, 'brightness'), this.brightness, accent, (v) => {
-      this.brightness = clamp(v, 0.2, 1)
-    })
-    this.#button(150, 310, 140, 48, t(this.lang, 'mute'), () => {
+    this.#arcMeter(168, 214, 46, this.muted ? 0 : this.volume, accent, `${Math.round((this.muted ? 0 : this.volume) * 100)}`)
+    this.#arcMeter(312, 214, 46, this.brightness, accent, `${Math.round(this.brightness * 100)}`)
+    ctx.fillStyle = DISPLAY.text
+    ctx.font = '600 20px Inter, sans-serif'
+    ctx.fillText(t(this.lang, 'volume'), 168, 276)
+    ctx.fillText(t(this.lang, 'brightness'), 312, 276)
+    this.#button(150, 328, 140, 50, t(this.lang, 'mute'), () => {
       this.muted = !this.muted
     })
-    this.#button(330, 310, 140, 48, t(this.lang, 'wheel'), () => this.#setScreen('carousel'))
+    this.#button(330, 328, 140, 50, t(this.lang, 'wheel'), () => this.#setScreen('carousel'))
     const langLabel = LANGS.find((item) => item.id === this.lang)?.label || this.lang
-    this.#button(CX, 368, 180, 48, langLabel, () => {
+    this.#button(CX, 388, 200, 50, langLabel, () => {
       const i = LANGS.findIndex((item) => item.id === this.lang)
       this.lang = LANGS[(i + 1) % LANGS.length].id
     })
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 16px Inter, sans-serif'
-    ctx.fillText(
-      `${formatEuro(BUDGET.spent, this.lang)} / ${formatEuro(this.budgetCap, this.lang)}  ${formatEuro(this.budgetCap - BUDGET.spent, this.lang)}`,
-      CX,
-      418,
-    )
   }
 
   #drawClock() {
@@ -627,172 +620,165 @@ export class NinaScreen {
     const hh = String(now.getHours()).padStart(2, '0')
     const mm = String(now.getMinutes()).padStart(2, '0')
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '600 72px Inter, sans-serif'
+    ctx.font = '600 84px Inter, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(`${hh}:${mm}`, CX, 210)
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 20px Inter, sans-serif'
-    ctx.fillText(t(this.lang, 'swipe_down'), CX, 268)
+    ctx.fillText(`${hh}:${mm}`, CX, 214)
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '500 22px Inter, sans-serif'
-    ctx.fillText(`${DEMO_WEATHER.temp} °C`, CX + 12, 318)
-    this.#icon('sun', CX - 36, 318, DISPLAY.ring)
+    ctx.font = '600 28px Inter, sans-serif'
+    ctx.fillText(`${DEMO_WEATHER.temp}°`, CX, 300)
+    this.#icon('sun', CX - 52, 300, DISPLAY.ring)
   }
 
   #drawHome() {
     const ctx = this.ctx
     const page = this.devices.slice(this.devicePage * 3, this.devicePage * 3 + 3)
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 16px Inter, sans-serif'
+    ctx.fillStyle = DISPLAY.text
+    ctx.font = '600 22px Inter, sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText(`${this.devicePage + 1} / 2`, CX, 78)
     page.forEach((device, i) => {
-      const y = 140 + i * 78
-      const w = 300 - i * 8
-      this.#button(CX, y, w, 58, `${device.name[this.lang] || device.name.en}  ${t(this.lang, device.on ? 'on' : 'off')}`, () => {
+      const y = 148 + i * 82
+      const w = 312 - i * 8
+      this.#button(CX, y, w, 64, `${device.name[this.lang] || device.name.en}  ${t(this.lang, device.on ? 'on' : 'off')}`, () => {
         device.on = !device.on
       })
     })
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 16px Inter, sans-serif'
-    ctx.fillText(t(this.lang, 'swipe_more'), CX, 400)
   }
 
   #drawTimers() {
     const ctx = this.ctx
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '600 24px Inter, sans-serif'
+    ctx.font = '600 28px Inter, sans-serif'
     ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
     const voice = this.voiceLeft > 0 ? `${Math.ceil(this.voiceLeft)}s` : t(this.lang, 'free')
-    ctx.fillText(`${t(this.lang, 'voice')}: ${voice}`, CX, 88)
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 16px Inter, sans-serif'
-    const slots = [0, 1, 2].map((i) => {
+    ctx.fillText(voice, CX, 78)
+    ;[0, 1, 2].forEach((i) => {
       const timer = this.timers[i]
-      if (!timer) return t(this.lang, 'free')
-      const m = Math.floor(timer.left / 60)
-      const s = Math.floor(timer.left % 60)
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+      const x = 120 + i * 120
+      const span = timer ? clamp(timer.left / 600, 0, 1) : 0
+      this.#arcMeter(x, 176, 42, span, DISPLAY.ring, timer ? this.#clockFace(timer.left) : '—')
     })
-    ctx.fillText(slots.join('   '), CX, 124)
     ;[1, 5, 10].forEach((mins, i) => {
-      this.#button(120 + i * 120, 200, 100, 52, `${mins} ${t(this.lang, 'min')}`, () => {
+      this.#button(120 + i * 120, 268, 100, 52, `${mins}`, () => {
         if (this.timers.length < 3) this.timers.push({ left: mins * 60 })
       })
     })
-    this.#button(CX, 340, 200, 52, t(this.lang, 'cancel_all'), () => {
+    this.#button(CX, 348, 220, 52, t(this.lang, 'cancel_all'), () => {
       this.timers = []
       this.voiceLeft = 0
     })
   }
 
+  #clockFace(seconds) {
+    const m = Math.floor(seconds / 60)
+    const s = Math.floor(seconds % 60)
+    return `${m}:${String(s).padStart(2, '0')}`
+  }
+
   #drawWeather() {
     const ctx = this.ctx
     const w = DEMO_WEATHER
-    this.#pill(CX, 52, t(this.lang, 'demo'), '#3A2A12', DISPLAY.ring)
-    this.#icon('sun', CX, 92, DISPLAY.ring)
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 18px Inter, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.fillText(t(this.lang, w.condition), CX, 128)
+    this.#pill(CX, 58, t(this.lang, 'demo'), '#3A2A12', DISPLAY.ring)
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '600 48px Inter, sans-serif'
-    ctx.fillText(`${w.temp} °C`, CX, 172)
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 16px Inter, sans-serif'
-    ctx.fillText(
-      `${t(this.lang, 'high')} ${w.high}   ${t(this.lang, 'low')} ${w.low}   ${t(this.lang, 'rain_chance')} ${w.rain}%`,
-      CX,
-      208,
-    )
-    ctx.fillText(t(this.lang, 'hours'), CX, 236)
+    ctx.font = '600 72px Inter, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(`${w.temp}°`, CX, 148)
+    ctx.font = '600 24px Inter, sans-serif'
+    ctx.fillText(t(this.lang, w.condition), CX, 206)
+    ctx.fillStyle = DISPLAY.text
+    ctx.font = '600 22px Inter, sans-serif'
+    ctx.fillText(`${w.high}°  ${w.low}°  ${w.rain}%`, CX, 246)
     w.hours.forEach((hour, i) => {
       const x = 120 + i * 80
       ctx.fillStyle = DISPLAY.text
-      ctx.font = '500 16px Inter, sans-serif'
-      ctx.fillText(String(hour.h), x, 262)
-      this.#icon(hour.condition === 'rainy' ? 'rain' : hour.condition === 'sunny' ? 'sun' : 'cloud', x, 288, DISPLAY.muted)
-      ctx.fillStyle = DISPLAY.text
-      ctx.fillText(`${hour.temp}°`, x, 318)
+      ctx.font = '600 22px Inter, sans-serif'
+      ctx.fillText(`${hour.h}`, x, 300)
+      ctx.fillText(`${hour.temp}°`, x, 332)
     })
-    ctx.fillStyle = DISPLAY.muted
-    ctx.fillText(t(this.lang, 'days'), CX, 348)
     w.days.forEach((day, i) => {
       ctx.fillStyle = DISPLAY.text
-      ctx.font = '500 16px Inter, sans-serif'
-      ctx.textAlign = 'left'
-      ctx.fillText(
-        `${t(this.lang, day.condition)}  ${day.high}/${day.low}  ${day.rain}%`,
-        128,
-        376 + i * 24,
-      )
+      ctx.font = '600 22px Inter, sans-serif'
+      ctx.fillText(`${day.high}° / ${day.low}°`, CX, 378 + i * 28)
     })
-    ctx.textAlign = 'center'
   }
 
   #drawBudget() {
     const ctx = this.ctx
+    const span = clamp(BUDGET.spent / Math.max(this.budgetDraft, 0.01), 0, 1)
+    this.#arcMeter(CX, 168, 78, span, DISPLAY.ring, formatEuro(this.budgetDraft, this.lang))
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '600 28px Inter, sans-serif'
+    ctx.font = '600 22px Inter, sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(t(this.lang, 'budget'), CX, 88)
-    ctx.fillStyle = DISPLAY.muted
-    ctx.font = '500 18px Inter, sans-serif'
-    ctx.fillText(`${t(this.lang, 'spent')}  ${formatEuro(BUDGET.spent, this.lang)}`, CX, 128)
-    ctx.fillText(`${t(this.lang, 'remaining')}  ${formatEuro(Math.max(0, this.budgetDraft - BUDGET.spent), this.lang)}`, CX, 156)
-    ctx.fillStyle = DISPLAY.text
-    ctx.font = '600 52px Inter, sans-serif'
-    ctx.fillText(formatEuro(this.budgetDraft, this.lang), CX, 214)
-    this.#button(150, 280, 72, 56, '−', () => {
+    ctx.fillText(`${formatEuro(BUDGET.spent, this.lang)}   ${formatEuro(Math.max(0, this.budgetDraft - BUDGET.spent), this.lang)}`, CX, 268)
+    this.#button(150, 328, 76, 60, '−', () => {
       this.budgetDraft = clamp(Number((this.budgetDraft - BUDGET.step).toFixed(2)), BUDGET.minCap, BUDGET.maxCap)
     })
-    this.#button(330, 280, 72, 56, '+', () => {
+    this.#button(330, 328, 76, 60, '+', () => {
       this.budgetDraft = clamp(Number((this.budgetDraft + BUDGET.step).toFixed(2)), BUDGET.minCap, BUDGET.maxCap)
     })
-    this.#button(CX, 350, 180, 48, t(this.lang, 'confirm'), () => {
+    this.#button(CX, 400, 190, 50, t(this.lang, 'confirm'), () => {
       this.budgetCap = this.budgetDraft
     })
-    this.#button(CX, 408, 160, 44, t(this.lang, 'wheel'), () => this.#setScreen('carousel'))
   }
 
   #drawLevel(kind) {
-    const value = kind === 'volume' ? (this.muted ? 0 : this.volume) : this.brightness
+    const raw = kind === 'volume' ? (this.muted ? 0 : this.volume) : this.brightness
+    const span = kind === 'volume' ? (raw - GESTURES.volumeMin) / (GESTURES.volumeMax - GESTURES.volumeMin) : raw
+    this.#arcMeter(CX, 230, 92, kind === 'volume' ? clamp(span, 0, 1) : raw, MODES[this.modeIndex].accent, `${Math.round(raw * 100)}`)
     this.ctx.fillStyle = DISPLAY.text
     this.ctx.font = '600 28px Inter, sans-serif'
     this.ctx.textAlign = 'center'
-    this.ctx.fillText(t(this.lang, kind), CX, 120)
-    this.#slider(78, 220, '', value, MODES[this.modeIndex].accent, (v) => {
-      if (kind === 'volume') {
-        this.volume = clamp(v, GESTURES.volumeMin, GESTURES.volumeMax)
-        this.muted = false
-      } else this.brightness = clamp(v, 0.2, 1)
-    })
+    this.ctx.fillText(t(this.lang, kind), CX, 360)
   }
 
   #drawVolumeArc() {
     const ctx = this.ctx
     const span = (this.volume - GESTURES.volumeMin) / (GESTURES.volumeMax - GESTURES.volumeMin)
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)'
-    ctx.lineWidth = 10
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)'
+    ctx.lineWidth = 14
     ctx.beginPath()
-    ctx.arc(CX, CY, 198, Math.PI * 0.15, Math.PI * 0.85)
+    ctx.arc(CX, CY, 196, Math.PI * 0.18, Math.PI * 0.82)
     ctx.stroke()
     ctx.strokeStyle = this.muted ? DISPLAY.muted : DISPLAY.ring
     ctx.beginPath()
-    ctx.arc(CX, CY, 198, Math.PI * 0.85, Math.PI * 0.85 - span * Math.PI * 0.7, true)
+    ctx.arc(CX, CY, 196, Math.PI * 0.82, Math.PI * 0.82 - clamp(span, 0, 1) * Math.PI * 0.64, true)
     ctx.stroke()
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '600 18px Inter, sans-serif'
+    ctx.font = '600 28px Inter, sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText(`${Math.round((this.muted ? 0 : this.volume) * 100)}%`, CX, 430)
+    ctx.fillText(`${Math.round((this.muted ? 0 : this.volume) * 100)}`, CX, 424)
+  }
+
+  #arcMeter(cx, cy, radius, value, accent, label) {
+    const ctx = this.ctx
+    const start = Math.PI * 0.75
+    const sweep = Math.PI * 1.5
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'
+    ctx.lineWidth = 12
+    ctx.beginPath()
+    ctx.arc(cx, cy, radius, start, start + sweep)
+    ctx.stroke()
+    ctx.strokeStyle = accent
+    ctx.beginPath()
+    ctx.arc(cx, cy, radius, start, start + sweep * clamp(value, 0, 1))
+    ctx.stroke()
+    ctx.fillStyle = DISPLAY.text
+    ctx.font = `600 ${radius > 70 ? 42 : radius > 50 ? 28 : 22}px Inter, sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, cx, cy + 2)
   }
 
   #slider(x, y, label, value, accent, onChange) {
     const ctx = this.ctx
     if (label) {
       ctx.fillStyle = DISPLAY.text
-      ctx.font = '500 18px Inter, sans-serif'
+      ctx.font = '600 22px Inter, sans-serif'
       ctx.textAlign = 'left'
       ctx.fillText(label, x + 28, y - 18)
     }
@@ -828,7 +814,7 @@ export class NinaScreen {
     roundRect(ctx, x, y, w, h, h / 2)
     ctx.fill()
     ctx.fillStyle = DISPLAY.text
-    ctx.font = '500 18px Inter, sans-serif'
+    ctx.font = '600 22px Inter, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(label, cx, cy + 1)
@@ -837,10 +823,10 @@ export class NinaScreen {
 
   #pill(cx, cy, label, bg, color) {
     const ctx = this.ctx
-    ctx.font = '500 16px Inter, sans-serif'
-    const w = Math.max(120, ctx.measureText(label).width + 36)
+    ctx.font = '600 22px Inter, sans-serif'
+    const w = Math.max(132, ctx.measureText(label).width + 40)
     ctx.fillStyle = bg
-    roundRect(ctx, cx - w / 2, cy - 18, w, 36, 18)
+    roundRect(ctx, cx - w / 2, cy - 20, w, 40, 20)
     ctx.fill()
     ctx.fillStyle = color
     ctx.textAlign = 'center'

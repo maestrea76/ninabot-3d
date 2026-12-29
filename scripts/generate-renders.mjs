@@ -9,10 +9,10 @@ const outDir = resolve(root, 'assets/renders')
 mkdirSync(outDir, { recursive: true })
 
 const shots = [
-  { name: 'hero-front-34', view: 'hero', explode: 0, screen: 'ojos-reposo.png', width: 1600, height: 1200 },
-  { name: 'side', view: 'side', explode: 0, screen: 'ojos-escuchando.png', width: 1600, height: 1200 },
-  { name: 'exploded', view: 'exploded', explode: 1, screen: 'rueda.png', width: 1600, height: 1200 },
-  { name: 'top', view: 'top', explode: 0, screen: 'ojos-hablando.png', width: 1600, height: 1200 },
+  { name: 'hero-front-34', view: 'hero', explode: 0, screen: 'ojos-reposo.png', width: 2048, height: 1536 },
+  { name: 'side', view: 'side', explode: 0, screen: 'ojos-reposo.png', width: 2048, height: 1536 },
+  { name: 'exploded', view: 'exploded', explode: 1, screen: 'ojos-reposo.png', width: 2048, height: 1536 },
+  { name: 'top', view: 'top', explode: 0, screen: 'ojos-reposo.png', width: 2048, height: 1536 },
   { name: 'og', view: 'og', explode: 0, screen: 'ojos-reposo.png', width: 1200, height: 630 },
 ]
 
@@ -85,11 +85,18 @@ try {
     await page.locator('#viewer').screenshot({ path: pngPath, type: 'png' })
     await page.close()
     const webpPath = pngPath.replace(/\.png$/, '.webp')
-    const converted = spawnSync('ffmpeg', ['-y', '-i', pngPath, '-c:v', 'libwebp', '-quality', '82', webpPath], {
+    const converted = spawnSync('ffmpeg', ['-y', '-i', pngPath, '-c:v', 'libwebp', '-quality', '84', webpPath], {
       stdio: 'inherit',
     })
-    if (converted.status !== 0) throw new Error(`ffmpeg failed for ${pngPath}`)
-    console.log('wrote', pngPath, webpPath)
+    if (converted.status !== 0) throw new Error(`ffmpeg webp failed for ${pngPath}`)
+    const avifPath = pngPath.replace(/\.png$/, '.avif')
+    const avif = spawnSync(
+      'ffmpeg',
+      ['-y', '-i', pngPath, '-c:v', 'libaom-av1', '-still-picture', '1', '-crf', '32', '-cpu-used', '6', avifPath],
+      { stdio: 'inherit' },
+    )
+    if (avif.status !== 0) throw new Error(`ffmpeg avif failed for ${pngPath}`)
+    console.log('wrote', pngPath, webpPath, avifPath)
   }
 
   await browser.close()

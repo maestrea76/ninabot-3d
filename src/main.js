@@ -215,6 +215,17 @@ const lazy = new IntersectionObserver(
       bootViewer()
     }
   },
-  { rootMargin: '240px' },
+  { rootMargin: '180px' },
 )
-lazy.observe(explorer)
+
+function scheduleViewer() {
+  const arm = () => lazy.observe(explorer)
+  const afterHero = () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(arm, { timeout: 1600 })
+    else setTimeout(arm, 350)
+  }
+  if (document.readyState === 'complete') afterHero()
+  else window.addEventListener('load', afterHero, { once: true })
+}
+
+scheduleViewer()

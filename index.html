@@ -56,13 +56,15 @@
         </div>
         <div class="hero-visual">
           <picture>
+            <source srcset="./assets/renders/hero-front-34.avif" type="image/avif" />
             <source srcset="./assets/renders/hero-front-34.webp" type="image/webp" />
             <img
-              src="./assets/renders/hero-front-34.png"
+              src="./assets/renders/hero-front-34.webp"
               alt="NinaBot three-quarter view with the round display lit, showing animated eyes."
               data-i18n-alt="heroAlt"
-              width="1600"
-              height="1200"
+              width="2048"
+              height="1536"
+              fetchpriority="high"
             />
           </picture>
         </div>
@@ -217,19 +219,35 @@
         </div>
         <div class="render-grid" id="render-grid">
           <figure class="render-card">
-            <img src="./assets/renders/hero-front-34.webp" alt="" data-i18n-alt="renderHeroAlt" width="1600" height="1200" />
+            <picture>
+              <source srcset="./assets/renders/hero-front-34.avif" type="image/avif" />
+              <source srcset="./assets/renders/hero-front-34.webp" type="image/webp" />
+              <img src="./assets/renders/hero-front-34.webp" alt="" data-i18n-alt="renderHeroAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
             <figcaption data-i18n="renderHero">Front three-quarter</figcaption>
           </figure>
           <figure class="render-card">
-            <img src="./assets/renders/side.webp" alt="" data-i18n-alt="renderSideAlt" width="1600" height="1200" />
+            <picture>
+              <source srcset="./assets/renders/side.avif" type="image/avif" />
+              <source srcset="./assets/renders/side.webp" type="image/webp" />
+              <img src="./assets/renders/side.webp" alt="" data-i18n-alt="renderSideAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
             <figcaption data-i18n="renderSide">Side</figcaption>
           </figure>
           <figure class="render-card">
-            <img src="./assets/renders/exploded.webp" alt="" data-i18n-alt="renderExplodedAlt" width="1600" height="1200" />
+            <picture>
+              <source srcset="./assets/renders/exploded.avif" type="image/avif" />
+              <source srcset="./assets/renders/exploded.webp" type="image/webp" />
+              <img src="./assets/renders/exploded.webp" alt="" data-i18n-alt="renderExplodedAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
             <figcaption data-i18n="renderExploded">Exploded assembly</figcaption>
           </figure>
           <figure class="render-card">
-            <img src="./assets/renders/top.webp" alt="" data-i18n-alt="renderTopAlt" width="1600" height="1200" />
+            <picture>
+              <source srcset="./assets/renders/top.avif" type="image/avif" />
+              <source srcset="./assets/renders/top.webp" type="image/webp" />
+              <img src="./assets/renders/top.webp" alt="" data-i18n-alt="renderTopAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
             <figcaption data-i18n="renderTop">Top</figcaption>
           </figure>
         </div>

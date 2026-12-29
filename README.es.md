@@ -16,7 +16,7 @@ Sitio público oficial y visor 3D interactivo de NinaBot, un altavoz inteligente
 
 ## Renders
 
-Renders de estudio del hardware montado, con la pantalla circular mostrando capturas reales de la interfaz:
+Renders de estudio del hardware montado a 2048×1536, con la pantalla circular mostrando los ojos en vivo:
 
 | Vista | Imagen |
 | --- | --- |
@@ -32,7 +32,7 @@ npm install
 RENDER_PORT=5173 npm run renders
 ```
 
-El script es `scripts/generate-renders.mjs`. Abre `render.html` en Chrome sin interfaz, espera a la escena de three.js (`preserveDrawingBuffer`) y escribe PNG y WebP en `assets/renders/`.
+El script es `scripts/generate-renders.mjs`. Abre `render.html` en Chrome sin interfaz, espera a la escena de three.js (`preserveDrawingBuffer`) y escribe PNG, WebP y AVIF en `assets/renders/`. La página usa los archivos AVIF y WebP. Las copias PNG se quedan en el repositorio para el README y la imagen para compartir de 1200×630.
 
 ## Contenido
 

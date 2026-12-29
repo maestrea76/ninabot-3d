@@ -16,7 +16,7 @@ Official public website and interactive 3D viewer for NinaBot, an open, round sm
 
 ## Renders
 
-Studio renders of the assembled hardware, with the circular display showing real interface captures:
+Studio renders of the assembled hardware at 2048×1536, with the circular display showing the live eyes:
 
 | View | Image |
 | --- | --- |
@@ -32,7 +32,7 @@ npm install
 RENDER_PORT=5173 npm run renders
 ```
 
-The script is `scripts/generate-renders.mjs`. It opens `render.html` in headless Chrome, waits for the three.js scene (`preserveDrawingBuffer`), and writes PNG and WebP files under `assets/renders/`.
+The script is `scripts/generate-renders.mjs`. It opens `render.html` in headless Chrome, waits for the three.js scene (`preserveDrawingBuffer`), and writes PNG, WebP, and AVIF files under `assets/renders/`. The page uses the AVIF and WebP files. PNG copies stay in the repository for the README and the 1200×630 share image.
 
 ## Contents
 

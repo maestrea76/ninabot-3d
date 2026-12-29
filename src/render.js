@@ -9,6 +9,8 @@ const canvas = document.getElementById('viewer')
 const viewer = new NinaViewer(canvas, {
   reducedMotion: true,
   preserveDrawingBuffer: true,
+  liveDisplay: true,
+  lang: 'en',
 })
 
 window.__NINA_READY = false
@@ -19,13 +21,17 @@ viewer
   .then(() => {
     viewer.setExplode(explode)
     viewer.setView(view)
-    viewer.setScreen(screen, { instant: true, user: true })
     viewer.resize()
-    viewer.renderOnce()
-    requestAnimationFrame(() => {
+    const paint = () => {
+      viewer.face?.start()
       viewer.renderOnce()
+    }
+    const ready = () => {
+      paint()
       window.__NINA_READY = true
-    })
+    }
+    if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(ready))
+    else requestAnimationFrame(ready)
   })
   .catch((err) => {
     window.__NINA_ERROR = String(err)

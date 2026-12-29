@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
+import { mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
@@ -31,6 +33,138 @@ function sequentialPartT(part, globalT, maxOrder) {
   const start = reverseIndex / maxOrder
   const end = (reverseIndex + 1) / maxOrder
   return easeInOut(clamp01((globalT - start) / (end - start || 1)))
+}
+
+function decodePartGeometry(geometry) {
+  const position = geometry.getAttribute('position')
+  const decoded = new Float32Array(position.count * 3)
+  for (let i = 0; i < position.count; i += 1) {
+    decoded[i * 3] = position.getX(i)
+    decoded[i * 3 + 1] = position.getY(i)
+    decoded[i * 3 + 2] = position.getZ(i)
+  }
+  const next = new THREE.BufferGeometry()
+  next.setAttribute('position', new THREE.BufferAttribute(decoded, 3))
+  if (geometry.index) next.setIndex(geometry.index.clone())
+  next.computeBoundingBox()
+  next.computeBoundingSphere()
+  return next
+}
+
+function fillMissingNormals(geometry) {
+  const position = geometry.getAttribute('position')
+  const normal = geometry.getAttribute('normal')
+  if (!position || !normal) return
+  for (let i = 0; i < position.count; i += 3) {
+    const missing = [0, 1, 2].some((corner) => {
+      const index = i + corner
+      return Math.hypot(normal.getX(index), normal.getY(index), normal.getZ(index)) < 1e-5
+    })
+    if (!missing) continue
+    const ax = position.getX(i)
+    const ay = position.getY(i)
+    const az = position.getZ(i)
+    const bx = position.getX(i + 1)
+    const by = position.getY(i + 1)
+    const bz = position.getZ(i + 1)
+    const cx = position.getX(i + 2)
+    const cy = position.getY(i + 2)
+    const cz = position.getZ(i + 2)
+    let nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay)
+    let ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az)
+    let nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    const length = Math.hypot(nx, ny, nz) || 1
+    nx /= length
+    ny /= length
+    nz /= length
+    for (let corner = 0; corner < 3; corner += 1) {
+      const index = i + corner
+      if (Math.hypot(normal.getX(index), normal.getY(index), normal.getZ(index)) < 1e-5) {
+        normal.setXYZ(index, nx, ny, nz)
+      }
+    }
+  }
+  normal.needsUpdate = true
+}
+
+function alignSphericalShell(geometry) {
+  const position = geometry.getAttribute('position')
+  const normal = geometry.getAttribute('normal')
+  geometry.computeBoundingSphere()
+  const center = geometry.boundingSphere.center
+  for (let i = 0; i < position.count; i += 1) {
+    const x = position.getX(i) - center.x
+    const y = position.getY(i) - center.y
+    const z = position.getZ(i) - center.z
+    const radius = Math.hypot(x, y, z) || 1
+    const rx = x / radius
+    const ry = y / radius
+    const rz = z / radius
+    const nx = normal.getX(i)
+    const ny = normal.getY(i)
+    const nz = normal.getZ(i)
+    const length = Math.hypot(nx, ny, nz) || 1
+    const dot = (nx * rx + ny * ry + nz * rz) / length
+    const align = Math.abs(dot)
+    // Hole walls sit near perpendicular to the sphere radius and stay creased.
+    if (align < 0.58) continue
+    const sign = dot < 0 ? -1 : 1
+    const weight = Math.min(1, (align - 0.58) / 0.22)
+    const mx = (nx / length) * (1 - weight) + rx * sign * weight
+    const my = (ny / length) * (1 - weight) + ry * sign * weight
+    const mz = (nz / length) * (1 - weight) + rz * sign * weight
+    const mixed = Math.hypot(mx, my, mz) || 1
+    normal.setXYZ(i, mx / mixed, my / mixed, mz / mixed)
+  }
+  normal.needsUpdate = true
+}
+
+function smoothPartGeometry(geometry, partId) {
+  // Meshopt keeps positions as normalized Int16 interleaved attributes.
+  // Decode to Float32 before welding so curved shells share vertices.
+  const decoded = decodePartGeometry(geometry)
+  const merged = mergeVertices(decoded, 1e-4)
+  const creased = toCreasedNormals(merged, THREE.MathUtils.degToRad(30), 1e-4)
+  fillMissingNormals(creased)
+  if (partId === 'dome' || partId === 'chamber') alignSphericalShell(creased)
+  creased.computeBoundingBox()
+  creased.computeBoundingSphere()
+  decoded.dispose()
+  if (merged !== creased) merged.dispose()
+  geometry.dispose()
+  return creased
+}
+
+function studioMaterial(part) {
+  const rubber = String(part.material?.look || '').includes('rubber')
+  const ring = /nut|ring|gasket/.test(part.id)
+  const color = rubber ? 0x141518 : ring ? 0x3c434e : 0x2c3138
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    metalness: 0,
+    roughness: rubber ? 0.78 : 0.55,
+    clearcoat: 0,
+    sheen: rubber ? 0.18 : 0.04,
+    sheenRoughness: 0.7,
+    sheenColor: new THREE.Color(rubber ? 0x2a2c30 : 0x6a717c),
+    envMapIntensity: 0.7,
+  })
+}
+
+function gradientBackdrop() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 16
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  const gradient = ctx.createLinearGradient(0, 0, 0, 256)
+  gradient.addColorStop(0, '#232830')
+  gradient.addColorStop(0.55, '#171b21')
+  gradient.addColorStop(1, '#101318')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 16, 256)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
 }
 
 export class NinaViewer {
@@ -193,7 +327,6 @@ export class NinaViewer {
 
   #applyLcdTexture(mat, tex) {
     mat.map = tex
-    mat.emissiveMap = tex
     mat.needsUpdate = true
   }
 
@@ -338,7 +471,7 @@ export class NinaViewer {
     this.screenId = file
     const tex = this.textures.get(file)
     if (!tex || !this.lcdMat) return
-    if (instant || this.reducedMotion || !this.lcdMatA.emissiveMap) {
+    if (instant || this.reducedMotion || !this.lcdMatA.map) {
       this.#applyLcdTexture(this.lcdMatA, tex)
       this.#applyLcdTexture(this.lcdMatB, tex)
       this.lcdMatB.opacity = 0
@@ -356,7 +489,7 @@ export class NinaViewer {
     const views = {
       hero: { pos: [248, 92, 318], target: [0, 2, 10] },
       side: { pos: [340, 36, 120], target: [0, 0, 8] },
-      exploded: { pos: [430, 190, 540], target: [0, 18, 0] },
+      exploded: { pos: [500, 220, 640], target: [0, 28, 0] },
       top: { pos: [12, 420, 48], target: [0, 0, 0] },
       og: { pos: [230, 78, 300], target: [0, 0, 12] },
     }
@@ -393,16 +526,16 @@ export class NinaViewer {
       preserveDrawingBuffer: this.preserveDrawingBuffer,
     })
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 0.96
+    this.renderer.toneMapping = THREE.AgXToneMapping
+    this.renderer.toneMappingExposure = 1.02
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
-    this.renderer.setClearColor(0x07080b, 1)
+    this.renderer.setClearColor(0x14181e, 1)
   }
 
   #initScene() {
     this.scene = new THREE.Scene()
-    this.scene.background = new THREE.Color(0x07080b)
+    this.scene.background = gradientBackdrop()
     this.camera = new THREE.PerspectiveCamera(32, 1, 1, 4000)
     this.controls = new OrbitControls(this.camera, this.canvas)
     this.controls.enableDamping = !this.reducedMotion
@@ -417,53 +550,77 @@ export class NinaViewer {
 
     const pmrem = new THREE.PMREMGenerator(this.renderer)
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    this.scene.environmentIntensity = 0.36
+    this.scene.environmentIntensity = 0.5
     pmrem.dispose()
 
-    const hemi = new THREE.HemisphereLight(0xc9d3e0, 0x120e0a, 0.28)
+    RectAreaLightUniformsLib.init()
+
+    const hemi = new THREE.HemisphereLight(0xe7eef6, 0x2a2622, 0.34)
     this.scene.add(hemi)
 
-    const key = new THREE.DirectionalLight(0xfff4e6, 1.38)
-    key.position.set(140, 220, 160)
+    const keyArea = new THREE.RectAreaLight(0xfff4e8, 5.6, 280, 200)
+    keyArea.position.set(170, 210, 230)
+    keyArea.lookAt(0, 10, 0)
+    this.scene.add(keyArea)
+
+    const fillArea = new THREE.RectAreaLight(0xd5e2f2, 2.6, 240, 180)
+    fillArea.position.set(-220, 70, 120)
+    fillArea.lookAt(0, 0, 0)
+    this.scene.add(fillArea)
+
+    const rimArea = new THREE.RectAreaLight(0xffe2b8, 3.4, 180, 220)
+    rimArea.position.set(-30, 90, -240)
+    rimArea.lookAt(0, 20, 0)
+    this.scene.add(rimArea)
+
+    const key = new THREE.DirectionalLight(0xfff6ec, 0.72)
+    key.position.set(140, 240, 160)
     key.castShadow = true
     key.shadow.mapSize.set(2048, 2048)
     key.shadow.camera.near = 20
-    key.shadow.camera.far = 700
-    key.shadow.camera.left = -180
-    key.shadow.camera.right = 180
-    key.shadow.camera.top = 180
-    key.shadow.camera.bottom = -180
-    key.shadow.bias = -0.00025
-    key.shadow.radius = 3
+    key.shadow.camera.far = 800
+    key.shadow.camera.left = -220
+    key.shadow.camera.right = 220
+    key.shadow.camera.top = 220
+    key.shadow.camera.bottom = -220
+    key.shadow.bias = -0.0002
+    key.shadow.radius = 6
+    key.shadow.intensity = 0.55
     this.scene.add(key)
 
-    const fill = new THREE.DirectionalLight(0xb9c7dc, 0.28)
-    fill.position.set(-180, 40, 80)
-    this.scene.add(fill)
-
-    const rim = new THREE.DirectionalLight(0xf0a03a, 0.22)
-    rim.position.set(-40, 80, -200)
-    this.scene.add(rim)
-
     const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(260, 64),
-      new THREE.ShadowMaterial({ opacity: 0.38 }),
+      new THREE.CircleGeometry(280, 64),
+      new THREE.ShadowMaterial({ opacity: 0.32 }),
     )
     ground.rotation.x = -Math.PI / 2
     ground.position.y = -96
     ground.receiveShadow = true
     this.scene.add(ground)
 
+    const contact = new THREE.Mesh(
+      new THREE.CircleGeometry(118, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x000000,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false,
+      }),
+    )
+    contact.rotation.x = -Math.PI / 2
+    contact.position.y = -95.6
+    contact.scale.set(1, 0.72, 1)
+    this.scene.add(contact)
+
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(260, 64),
+      new THREE.CircleGeometry(280, 64),
       new THREE.MeshStandardMaterial({
-        color: 0x0b0d11,
-        roughness: 0.92,
-        metalness: 0.05,
+        color: 0x161a20,
+        roughness: 0.88,
+        metalness: 0.02,
       }),
     )
     floor.rotation.x = -Math.PI / 2
-    floor.position.y = -96.2
+    floor.position.y = -96.4
     floor.receiveShadow = true
     this.scene.add(floor)
 
@@ -475,9 +632,10 @@ export class NinaViewer {
     this.composer.addPass(new RenderPass(this.scene, this.camera))
     if (!mobile) {
       this.ssaoPass = new SimpleSSAOPass(this.scene, this.camera, 1, 1)
+      this.ssaoPass.ssaoMaterial.uniforms.intensity.value = 0.32
       this.composer.addPass(this.ssaoPass)
     }
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), mobile ? 0.12 : 0.16, 0.55, 0.92)
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), mobile ? 0.12 : 0.16, 0.45, 0.94)
     this.composer.addPass(this.bloomPass)
     this.composer.addPass(new OutputPass())
 
@@ -494,22 +652,13 @@ export class NinaViewer {
         const gltf = await loader.loadAsync(assetUrl(part.file))
         const group = new THREE.Group()
         group.name = part.id
-        const color = new THREE.Color(part.material.color)
         gltf.scene.traverse((child) => {
           if (!child.isMesh) return
+          child.geometry = smoothPartGeometry(child.geometry, part.id)
           child.castShadow = true
           child.receiveShadow = true
           child.userData.partId = part.id
-          const mat = new THREE.MeshPhysicalMaterial({
-            color,
-            metalness: part.material.metalness,
-            roughness: part.material.roughness,
-            sheen: part.material.look.includes('rubber') ? 0 : 0.08,
-            sheenRoughness: 0.8,
-            sheenColor: new THREE.Color(0x4a5058),
-            envMapIntensity: 0.42,
-          })
-          child.material = mat
+          child.material = studioMaterial(part)
           this.partMeshes.push(child)
         })
         group.add(gltf.scene)
@@ -548,23 +697,11 @@ export class NinaViewer {
 
     const lcdGeo = new THREE.CircleGeometry(screen.activeAreaRadius, 80)
     const idle = this.textures.get('ojos-reposo.png')
-    this.lcdMatA = new THREE.MeshStandardMaterial({
-      color: 0x000000,
-      roughness: 0.42,
-      metalness: 0,
-      emissive: 0xffffff,
-      emissiveMap: idle,
-      emissiveIntensity: 1.45,
+    this.lcdMatA = new THREE.MeshBasicMaterial({
       map: idle,
       toneMapped: false,
     })
-    this.lcdMatB = new THREE.MeshStandardMaterial({
-      color: 0x000000,
-      roughness: 0.42,
-      metalness: 0,
-      emissive: 0xffffff,
-      emissiveMap: idle,
-      emissiveIntensity: 1.45,
+    this.lcdMatB = new THREE.MeshBasicMaterial({
       map: idle,
       toneMapped: false,
       transparent: true,
@@ -593,16 +730,10 @@ export class NinaViewer {
 
     const glass = new THREE.Mesh(
       new THREE.CircleGeometry(screen.glassRadius, 80),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        metalness: 0,
-        roughness: 0.04,
-        transmission: 0,
+      new THREE.MeshBasicMaterial({
+        color: 0xd5deea,
         transparent: true,
-        opacity: 0.025,
-        clearcoat: 1,
-        clearcoatRoughness: 0.04,
-        envMapIntensity: 1.2,
+        opacity: 0.045,
         depthWrite: false,
       }),
     )
@@ -630,10 +761,10 @@ export class NinaViewer {
           varying vec3 vNormal;
           varying vec3 vView;
           void main() {
-            float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.6);
-            float spec = pow(max(dot(normalize(vNormal), normalize(vView + vec3(0.15, 0.35, 0.2))), 0.0), 42.0);
-            vec3 color = vec3(0.78, 0.86, 0.95) * fresnel + vec3(1.0) * spec * 0.22;
-            gl_FragColor = vec4(color, 0.01 + fresnel * 0.08);
+            float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.4);
+            float spec = pow(max(dot(normalize(vNormal), normalize(vView + vec3(0.15, 0.35, 0.2))), 0.0), 48.0);
+            vec3 color = vec3(0.82, 0.88, 0.96) * fresnel + vec3(1.0) * spec * 0.55;
+            gl_FragColor = vec4(color, fresnel * 0.22 + spec * 0.18);
           }
         `,
       }),
@@ -752,9 +883,9 @@ export class NinaViewer {
 
   #frameExplode() {
     const assembled = DEFAULT_CAM
-    const exploded = new THREE.Vector3(430, 190, 540)
+    const exploded = new THREE.Vector3(500, 220, 640)
     this.camera.position.lerpVectors(assembled, exploded, this.explodeT)
-    this.controls.target.set(0, 2 + this.explodeT * 14, 10)
+    this.controls.target.set(0, 2 + this.explodeT * 26, 10)
     this.controls.update()
   }
 
@@ -850,11 +981,11 @@ export class NinaViewer {
       if (u >= 1) this.explodeAnim = null
     }
 
-    if (this.lcdMatB && this.lcdMix < 1 && this.lcdMatA.emissiveMap !== this.lcdMatB.emissiveMap) {
+    if (this.lcdMatB && this.lcdMix < 1 && this.lcdMatA.map !== this.lcdMatB.map) {
       this.lcdMix = Math.min(1, this.lcdMix + dt / 0.55)
       this.lcdMatB.opacity = easeInOut(this.lcdMix)
       if (this.lcdMix >= 1) {
-        this.#applyLcdTexture(this.lcdMatA, this.lcdMatB.emissiveMap)
+        this.#applyLcdTexture(this.lcdMatA, this.lcdMatB.map)
         this.lcdMatB.opacity = 0
         this.lcdMix = 0
       }

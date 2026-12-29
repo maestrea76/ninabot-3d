@@ -8,6 +8,7 @@ const MIME = {
   '.png': 'image/png',
   '.gif': 'image/gif',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
@@ -34,7 +35,14 @@ function repoAssets() {
       mkdirSync('dist/models', { recursive: true })
       mkdirSync('dist/assets', { recursive: true })
       cpSync('models', 'dist/models', { recursive: true })
-      cpSync('assets', 'dist/assets', { recursive: true })
+      cpSync('assets', 'dist/assets', {
+        recursive: true,
+        filter: (source) => {
+          if (!source.includes(`${join('assets', 'renders')}`)) return true
+          if (source.endsWith('.png') && !source.endsWith('og.png')) return false
+          return true
+        },
+      })
     },
   }
 }
@@ -48,6 +56,11 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(process.cwd(), 'index.html'),
+      },
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three'
+        },
       },
     },
   },
