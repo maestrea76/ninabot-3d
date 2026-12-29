@@ -1,4 +1,9 @@
 *.stl
 *.scad
 node_modules/
+dist/
 .DS_Store
+.vite/
+playwright-report/
+test-results/
+.verify-nina.mjs

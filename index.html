@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NinaBot — Open round smart speaker</title>
+    <meta
+      name="description"
+      content="NinaBot is an open, round smart speaker and desk companion with a lit circular display. Explore the hardware in 3D."
+    />
+    <meta property="og:title" content="NinaBot" />
+    <meta
+      property="og:description"
+      content="An open, round smart speaker with a living circular display."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://maestrea76.github.io/ninabot-3d/" />
+    <meta property="og:image" content="https://maestrea76.github.io/ninabot-3d/assets/renders/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://maestrea76.github.io/ninabot-3d/" />
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top">
+          <img src="./favicon.svg" alt="" width="28" height="28" />
+          NinaBot
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="#explorer" data-i18n="navExplore">Live face</a></li>
+            <li><a href="#what" data-i18n="navWhat">What it is</a></li>
+            <li><a href="#features" data-i18n="navFeatures">Features</a></li>
+            <li><a href="#screens" data-i18n="navScreens">Screens</a></li>
+            <li><a href="#hardware" data-i18n="navHardware">Hardware</a></li>
+          </ul>
+        </nav>
+        <button class="lang" id="lang-toggle" type="button" data-i18n="langToggle" data-i18n-aria="langAria">
+          Español
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div>
+          <p class="kicker" data-i18n="heroKicker">Open desk companion</p>
+          <h1 data-i18n="heroTitle">A round face for the room.</h1>
+          <p class="lead" data-i18n="heroLead"></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#explorer" data-i18n="heroExplore">Use the live face</a>
+            <a class="btn btn-ghost" href="#hardware" data-i18n="heroHardware">See the hardware</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <picture>
+            <source srcset="./assets/renders/hero-front-34.avif" type="image/avif" />
+            <source srcset="./assets/renders/hero-front-34.webp" type="image/webp" />
+            <img
+              src="./assets/renders/hero-front-34.webp"
+              alt="NinaBot three-quarter view with the round display lit, showing animated eyes."
+              data-i18n-alt="heroAlt"
+              width="2048"
+              height="1536"
+              fetchpriority="high"
+            />
+          </picture>
+        </div>
+      </section>
+
+      <section class="section reveal" id="explorer">
+        <p class="kicker" data-i18n="exploreKicker">Live face</p>
+        <h2 data-i18n="exploreTitle">Touch the speaker itself.</h2>
+        <p data-i18n="exploreLead"></p>
+        <div class="live-shell">
+          <div class="stage-wrap">
+            <div class="stage stage-live" id="stage">
+              <canvas id="viewer" data-i18n-aria="canvasAria"></canvas>
+              <div class="stage-status" id="stage-status" data-i18n="loading">Loading the assembly…</div>
+              <div class="stage-actions">
+                <button type="button" class="btn btn-primary" id="btn-simulate" data-i18n="useFace">Use the face</button>
+                <button type="button" class="btn btn-ghost" id="btn-orbit" data-i18n="freeOrbit">Free orbit</button>
+              </div>
+            </div>
+            <div class="hint-chips" id="hint-chips">
+              <span data-i18n="hintSwipeV">Swipe up or down for volume</span>
+              <span data-i18n="hintSwipeH">Swipe sideways for the menu</span>
+              <span data-i18n="hintTap">Tap to select</span>
+              <span data-i18n="hintBack">Hold or Esc to return to the eyes</span>
+            </div>
+          </div>
+          <aside class="panel" id="orbit-panel">
+            <div class="controls-row">
+              <button type="button" id="btn-explode" data-i18n="explode">Explode</button>
+              <button type="button" id="btn-assemble" data-i18n="assemble">Assemble</button>
+              <button type="button" id="btn-reset" data-i18n="reset">Reset view</button>
+            </div>
+            <label class="slider-label">
+              <span data-i18n="explodeSlider">Assembly</span>
+              <input
+                id="explode-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                data-i18n-aria="explodeSliderAria"
+              />
+            </label>
+            <div>
+              <h3 data-i18n="partsList">Parts</h3>
+              <ul class="parts-list" id="parts-list"></ul>
+            </div>
+            <div>
+              <p class="part-name" id="part-name"></p>
+              <p class="part-desc hint" id="part-desc" data-i18n="partHint">Select a part on the model or in the list.</p>
+              <div class="part-actions controls-row">
+                <button type="button" id="btn-isolate" data-i18n="isolate">Isolate</button>
+                <button type="button" id="btn-hide" data-i18n="hide">Hide</button>
+                <button type="button" id="btn-show" data-i18n="showAll">Show all</button>
+              </div>
+            </div>
+            <div>
+              <h3 data-i18n="screenPicker">Display</h3>
+              <div class="screen-thumbs" id="screen-thumbs" role="listbox" data-i18n-aria="screenPickerAria"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section reveal" id="what">
+        <p class="kicker" data-i18n="whatKicker">What it is</p>
+        <h2 data-i18n="whatTitle">A speaker that looks back.</h2>
+        <p data-i18n="whatBody"></p>
+        <ul class="points">
+          <li data-i18n="whatPoint1"></li>
+          <li data-i18n="whatPoint2"></li>
+          <li data-i18n="whatPoint3"></li>
+        </ul>
+      </section>
+
+      <section class="section reveal" id="features">
+        <p class="kicker" data-i18n="featuresKicker">Features</p>
+        <h2 data-i18n="featuresTitle">Eyes, gestures, weather, voice.</h2>
+        <div class="feature-grid">
+          <article class="card">
+            <img src="./assets/screens/ojos-reposo.png" alt="" data-gallery-alt="eyesIdle" width="480" height="480" />
+            <div class="card-body">
+              <h3 data-i18n="featEyesTitle">Animated eyes</h3>
+              <p data-i18n="featEyesBody"></p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="./assets/screens/rueda.png" alt="" data-gallery-alt="menu" width="480" height="480" />
+            <div class="card-body">
+              <h3 data-i18n="featGesturesTitle">Touch gestures</h3>
+              <p data-i18n="featGesturesBody"></p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="./assets/screens/tiempo.png" alt="" data-gallery-alt="weather" width="480" height="480" />
+            <div class="card-body">
+              <h3 data-i18n="featWeatherTitle">Weather</h3>
+              <p data-i18n="featWeatherBody"></p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="./assets/screens/presupuesto.png" alt="" data-gallery-alt="budget" width="480" height="480" />
+            <div class="card-body">
+              <h3 data-i18n="featBudgetTitle">Monthly AI budget</h3>
+              <p data-i18n="featBudgetBody"></p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="./assets/screens/tiempo-fr.png" alt="" data-gallery-alt="weatherFr" width="480" height="480" />
+            <div class="card-body">
+              <h3 data-i18n="featVoiceTitle">Multilingual voice</h3>
+              <p data-i18n="featVoiceBody"></p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="./assets/screens/dispositivos.png" alt="" data-gallery-alt="devices" width="480" height="480" />
+            <div class="card-body">
+              <h3 data-i18n="featHomeTitle">Home Assistant</h3>
+              <p data-i18n="featHomeBody"></p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section reveal" id="screens">
+        <p class="kicker" data-i18n="screensKicker">The display</p>
+        <h2 data-i18n="screensTitle">Every face of the interface.</h2>
+        <p data-i18n="screensLead"></p>
+        <div class="gallery" id="gallery"></div>
+      </section>
+
+      <section class="section reveal" id="hardware">
+        <p class="kicker" data-i18n="hardwareKicker">Hardware</p>
+        <h2 data-i18n="hardwareTitle">A sealed sphere with a real loudspeaker.</h2>
+        <div class="hw-grid">
+          <article class="hw-card">
+            <h3 data-i18n="hwSize">Ø 176 mm sphere</h3>
+            <p data-i18n="hwSizeBody"></p>
+          </article>
+          <article class="hw-card">
+            <h3 data-i18n="hwMass">~460 g PLA+</h3>
+            <p data-i18n="hwMassBody"></p>
+          </article>
+          <article class="hw-card">
+            <h3 data-i18n="hwAudio">Three-way acoustics</h3>
+            <p data-i18n="hwAudioBody"></p>
+          </article>
+          <article class="hw-card">
+            <h3 data-i18n="hwPower">Single USB-C</h3>
+            <p data-i18n="hwPowerBody"></p>
+          </article>
+        </div>
+        <div class="render-grid" id="render-grid">
+          <figure class="render-card">
+            <picture>
+              <source srcset="./assets/renders/hero-front-34.avif" type="image/avif" />
+              <source srcset="./assets/renders/hero-front-34.webp" type="image/webp" />
+              <img src="./assets/renders/hero-front-34.webp" alt="" data-i18n-alt="renderHeroAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
+            <figcaption data-i18n="renderHero">Front three-quarter</figcaption>
+          </figure>
+          <figure class="render-card">
+            <picture>
+              <source srcset="./assets/renders/side.avif" type="image/avif" />
+              <source srcset="./assets/renders/side.webp" type="image/webp" />
+              <img src="./assets/renders/side.webp" alt="" data-i18n-alt="renderSideAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
+            <figcaption data-i18n="renderSide">Side</figcaption>
+          </figure>
+          <figure class="render-card">
+            <picture>
+              <source srcset="./assets/renders/exploded.avif" type="image/avif" />
+              <source srcset="./assets/renders/exploded.webp" type="image/webp" />
+              <img src="./assets/renders/exploded.webp" alt="" data-i18n-alt="renderExplodedAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
+            <figcaption data-i18n="renderExploded">Exploded assembly</figcaption>
+          </figure>
+          <figure class="render-card">
+            <picture>
+              <source srcset="./assets/renders/top.avif" type="image/avif" />
+              <source srcset="./assets/renders/top.webp" type="image/webp" />
+              <img src="./assets/renders/top.webp" alt="" data-i18n-alt="renderTopAlt" width="2048" height="1536" loading="lazy" decoding="async" />
+            </picture>
+            <figcaption data-i18n="renderTop">Top</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div>
+          <p data-i18n="footerCopy">© 2026 Los autores de NinaBot. All rights reserved.</p>
+          <p data-i18n="footerLicense">Proprietary license. The 3D models are provided for viewing only.</p>
+        </div>
+        <div>
+          <p data-i18n="footerSite">Hardware v1.1.2</p>
+          <p>
+            <a href="https://github.com/maestrea76/NinaBot" rel="noopener noreferrer" data-i18n="footerRepo"
+              >NinaBot on GitHub</a
+            >
+          </p>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
