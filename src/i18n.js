@@ -115,7 +115,7 @@ export const STRINGS = {
     },
     footerLicense: 'Proprietary license. The 3D models are provided for viewing only.',
     footerCopy: '© 2026 Los autores de NinaBot. All rights reserved.',
-    footerRepo: 'NinaBot on GitHub',
+    footerRepo: 'This site on GitHub',
     footerSite: 'Hardware v1.1.2',
   },
   es: {
@@ -232,7 +232,7 @@ export const STRINGS = {
     },
     footerLicense: 'Licencia propietaria. Los modelos 3D se proporcionan únicamente para su visualización.',
     footerCopy: '© 2026 Los autores de NinaBot. Todos los derechos reservados.',
-    footerRepo: 'NinaBot en GitHub',
+    footerRepo: 'Esta web en GitHub',
     footerSite: 'Hardware v1.1.2',
   },
 }
