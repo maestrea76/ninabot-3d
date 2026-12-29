@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-Official public website and interactive 3D viewer for NinaBot, an open, round smart speaker and desk companion (hardware v1.1.1).
+Official public website and interactive 3D viewer for NinaBot, an open, round smart speaker and desk companion (hardware v1.1.2). The dome uses one continuous hexagonal honeycomb, with the microphones and LEDs sitting inside cells. The printed set is about 460 g of PLA+ and about 48.8 h.
 
 **Site:** [https://maestrea76.github.io/ninabot-3d/](https://maestrea76.github.io/ninabot-3d/)
 

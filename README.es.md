@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Sitio público oficial y visor 3D interactivo de NinaBot, un altavoz inteligente redondo y compañero de escritorio de hardware abierto (revisión 1.1.1).
+Sitio público oficial y visor 3D interactivo de NinaBot, un altavoz inteligente redondo y compañero de escritorio de hardware abierto (revisión 1.1.2). La cúpula usa un panal hexagonal continuo, con los micrófonos y los LED dentro de las celdas. El conjunto impreso pesa unos 460 g de PLA+ y tarda unas 48,8 h.
 
 **Sitio:** [https://maestrea76.github.io/ninabot-3d/](https://maestrea76.github.io/ninabot-3d/)
 

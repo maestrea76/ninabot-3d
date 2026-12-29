@@ -20,7 +20,7 @@ export const STRINGS = {
     whatKicker: 'What it is',
     whatTitle: 'A speaker that looks back.',
     whatBody:
-      'NinaBot sits on a desk or shelf as a compact sphere. The front holds a round touch display; the body carries a three-way acoustic system. Hardware revision 1.1.1 is documented here as an interactive assembly you can turn, open, and inspect.',
+      'NinaBot sits on a desk or shelf as a compact sphere. The front holds a round touch display; the body carries a three-way acoustic system. Hardware revision 1.1.2 is documented here as an interactive assembly you can turn, open, and inspect. The dome is one continuous honeycomb.',
     whatPoint1: 'Round enclosure, 176 mm across',
     whatPoint2: 'Lit circular display with a living interface',
     whatPoint3: 'Voice, touch, and home control in one object',
@@ -77,8 +77,8 @@ export const STRINGS = {
     hardwareTitle: 'A sealed sphere with a real loudspeaker.',
     hwSize: 'Ø 176 mm sphere',
     hwSizeBody: 'A compact desk object, sized to sit in the hand or on a shelf.',
-    hwMass: '~456 g PLA+',
-    hwMassBody: 'Printed enclosure in matte PLA+, light enough to move, dense enough to stay put.',
+    hwMass: '~460 g PLA+',
+    hwMassBody: 'About 460 g of matte PLA+ and about 48.8 h to print. The dome is one continuous honeycomb, with the microphones and LEDs inside cells.',
     hwAudio: 'Three-way acoustics',
     hwAudioBody: 'Woofer, passive radiator, and tweeter with a crossover, firing through a 360° diffuser base.',
     hwPower: 'Single USB-C',
@@ -116,7 +116,7 @@ export const STRINGS = {
     footerLicense: 'Proprietary license. The 3D models are provided for viewing only.',
     footerCopy: '© 2026 Los autores de NinaBot. All rights reserved.',
     footerRepo: 'NinaBot on GitHub',
-    footerSite: 'Hardware v1.1.1',
+    footerSite: 'Hardware v1.1.2',
   },
   es: {
     skip: 'Saltar al contenido',
@@ -137,7 +137,7 @@ export const STRINGS = {
     whatKicker: 'Qué es',
     whatTitle: 'Un altavoz que te mira.',
     whatBody:
-      'NinaBot se apoya en el escritorio o en una estantería como una esfera compacta. El frente lleva una pantalla táctil redonda; el cuerpo aloja un sistema acústico de tres vías. Aquí se documenta la revisión de hardware 1.1.1 como un conjunto interactivo que se puede girar, abrir e inspeccionar.',
+      'NinaBot se apoya en el escritorio o en una estantería como una esfera compacta. El frente lleva una pantalla táctil redonda; el cuerpo aloja un sistema acústico de tres vías. Aquí se documenta la revisión de hardware 1.1.2 como un conjunto interactivo que se puede girar, abrir e inspeccionar. La cúpula es un panal continuo.',
     whatPoint1: 'Carcasa redonda de 176 mm de diámetro',
     whatPoint2: 'Pantalla circular encendida con una interfaz viva',
     whatPoint3: 'Voz, tacto y control del hogar en un solo objeto',
@@ -194,8 +194,8 @@ export const STRINGS = {
     hardwareTitle: 'Una esfera estanca con un altavoz de verdad.',
     hwSize: 'Esfera de Ø 176 mm',
     hwSizeBody: 'Un objeto de escritorio compacto, pensado para la mano o para una estantería.',
-    hwMass: '~456 g de PLA+',
-    hwMassBody: 'Carcasa impresa en PLA+ mate, ligera para moverla y con masa suficiente para quedarse quieta.',
+    hwMass: '~460 g de PLA+',
+    hwMassBody: 'Unos 460 g de PLA+ mate y unas 48,8 h de impresión. La cúpula es un panal continuo, con los micrófonos y los LED dentro de las celdas.',
     hwAudio: 'Acústica de tres vías',
     hwAudioBody: 'Woofer, radiador pasivo y tweeter con filtro de cruce, hacia una peana difusora de 360°.',
     hwPower: 'Un solo USB-C',
@@ -233,7 +233,7 @@ export const STRINGS = {
     footerLicense: 'Licencia propietaria. Los modelos 3D se proporcionan únicamente para su visualización.',
     footerCopy: '© 2026 Los autores de NinaBot. Todos los derechos reservados.',
     footerRepo: 'NinaBot en GitHub',
-    footerSite: 'Hardware v1.1.1',
+    footerSite: 'Hardware v1.1.2',
   },
 }
 

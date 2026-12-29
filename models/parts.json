@@ -1,7 +1,7 @@
 {
   "format": "ninabot-3d-parts",
   "version": "1.0",
-  "model": "NinaBot hardware v1.1.1",
+  "model": "NinaBot hardware v1.1.2",
   "units": "millimetres",
   "coordinateSystem": {
     "up": "+Y",
@@ -284,8 +284,8 @@
         "en": "Honeycomb dome"
       },
       "description": {
-        "es": "Hemisferio superior con panal hexagonal denso para ventilar; lleva el hueco de la pantalla redonda de 2,1\", el alojamiento de la placa de micrófonos y el puerto USB-C trasero. Se enrosca en la cámara con la rosca M160.",
-        "en": "Upper hemisphere with a dense hexagonal honeycomb for ventilation; holds the opening for the 2.1\" round display, the microphone board seat and the rear USB-C port. It screws onto the chamber with the M160 thread."
+        "es": "Hemisferio superior con un panal hexagonal continuo para ventilar. Los micrófonos y los LED quedan dentro de celdas. Lleva el hueco de la pantalla redonda de 2,1\", el alojamiento de la placa de micrófonos y el puerto USB-C trasero. Se enrosca en la cámara con la rosca M160.",
+        "en": "Upper hemisphere with one continuous hexagonal honeycomb for ventilation. The microphones and LEDs sit inside cells. It holds the opening for the 2.1\" round display, the microphone board seat and the rear USB-C port, and screws onto the chamber with the M160 thread."
       },
       "material": {
         "color": "#30353C",
@@ -303,11 +303,11 @@
       },
       "assemblyOrder": 11,
       "centroid": [
-        0.289,
-        35.958,
-        -6.142
+        0.069,
+        35.512,
+        -6.555
       ],
-      "triangles": 104632
+      "triangles": 121766
     },
     {
       "id": "screen_nut",
@@ -442,7 +442,8 @@
           74.605,
           33.001
         ]
-      ]
+      ],
+      "note": "Microphone and LED openings are cells of the continuous dome honeycomb. Board and microphone centres are unchanged."
     },
     "speakers": {
       "woofer": {

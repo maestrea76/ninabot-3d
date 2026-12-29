@@ -526,7 +526,7 @@ export class NinaScreen {
     this.#eye(CX + 58 + ox, CY - 18 + oy, eyeW, eyeH * this.blink, colorTop, colorBot, glow)
 
     const pill = modeLabel(this.lang, MODES[this.modeIndex].id)
-    this.#pill(CX, 372, pill, DISPLAY.surfaceRaised, DISPLAY.text)
+    if (!(now < this.volumeUntil)) this.#pill(CX, 372, pill, DISPLAY.surfaceRaised, DISPLAY.text)
 
     if (state !== 'idle') {
       const label =
